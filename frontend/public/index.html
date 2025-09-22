@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Login/Signup Container -->
+    <div id="auth-container" class="container">
+      <div class="auth-box">
+        <div class="auth-tabs">
+          <button class="tab-btn active" onclick="showTab('login')">
+            Login
+          </button>
+          <button class="tab-btn" onclick="showTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form" class="auth-form active">
+          <h2>Welcome Back</h2>
+          <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <input
+                type="email"
+                id="login-email"
+                placeholder="Email"
+                required
+              />
+            </div>
+            <div class="form-group password-group">
+              <input
+                type="password"
+                id="login-password"
+                placeholder="Password"
+                required
+              />
+              <span
+                class="password-toggle"
+                onclick="togglePassword('login-password')"
+              >
+                <svg
+                  class="eye-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+            </div>
+            <button type="submit" class="btn btn-primary">Login</button>
+          </form>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-form" class="auth-form">
+          <h2>Create Account</h2>
+          <form onsubmit="handleSignup(event)">
+            <div class="form-group">
+              <input
+                type="text"
+                id="signup-name"
+                placeholder="Full Name"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <input
+                type="email"
+                id="signup-email"
+                placeholder="Email"
+                required
+              />
+            </div>
+            <div class="form-group password-group">
+              <input
+                type="password"
+                id="signup-password"
+                placeholder="Password"
+                required
+              />
+              <span
+                class="password-toggle"
+                onclick="togglePassword('signup-password')"
+              >
+                <svg
+                  class="eye-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+            </div>
+            <button type="submit" class="btn btn-primary">Sign Up</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Todo App Container -->
+    <div id="todo-container" class="container hidden">
+      <header class="todo-header">
+        <h1>My Todo List</h1>
+        <div class="user-info">
+          <span id="user-name"></span>
+          <button onclick="logout()" class="btn btn-secondary">Logout</button>
+          <button onclick="downloadTodos()" class="btn btn-download">
+            Download History
+          </button>
+        </div>
+      </header>
+
+      <!-- Add Todo Section -->
+      <div class="todo-input-section">
+        <form onsubmit="addTodo(event)" class="todo-form">
+          <div class="todo-input-group">
+            <input
+              type="text"
+              id="todo-input"
+              placeholder="Add a new todo..."
+              required
+            />
+            <input type="date" id="todo-date" class="date-input" />
+          </div>
+          <button type="submit" class="btn btn-primary">Add Todo</button>
+        </form>
+      </div>
+
+      <!-- Search and Filter Section -->
+      <div class="search-filter-section">
+        <div class="search-box">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search todos..."
+            onkeyup="filterTodos()"
+          />
+          <svg
+            class="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </div>
+
+        <div class="filter-controls">
+          <select id="status-filter" onchange="filterTodos()">
+            <option value="all">All Todos</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
+          </select>
+
+          <select id="date-filter" onchange="filterTodos()">
+            <option value="all">All Dates</option>
+            <option value="today">Today</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="this-week">This Week</option>
+            <option value="next-week">Next Week</option>
+          </select>
+
+          <button onclick="clearFilters()" class="btn btn-clear">
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Todo Stats -->
+      <div class="todo-stats">
+        <span id="todo-count">0 todos</span>
+        <span id="completed-count">0 completed</span>
+        <span id="overdue-count">0 overdue</span>
+      </div>
+
+      <!-- Todo List -->
+      <div class="todo-list" id="todo-list">
+        <!-- Todos will be added here dynamically -->
+      </div>
+    </div>
+
+    <!-- Edit Todo Modal -->
+    <div id="edit-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Todo</h3>
+          <button onclick="closeEditModal()" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form onsubmit="saveEditTodo(event)">
+            <div class="form-group">
+              <label for="edit-todo-text">Todo Text:</label>
+              <input type="text" id="edit-todo-text" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-todo-date">Due Date:</label>
+              <input type="date" id="edit-todo-date" />
+            </div>
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="edit-todo-completed" />
+                Mark as completed
+              </label>
+            </div>
+            <div class="modal-actions">
+              <button
+                type="button"
+                onclick="closeEditModal()"
+                class="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-primary">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
